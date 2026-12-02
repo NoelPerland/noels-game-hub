@@ -64,24 +64,27 @@ app.innerHTML = `
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-bg" aria-hidden="true">
-        <img src="${assetUrl('assets/thumbs/hearthline-3d.png')}" alt="" />
+        <img src="${assetUrl('assets/thumbs/hearthline-3d-web-polish.png')}" alt="" />
         <img src="${assetUrl('assets/thumbs/neon-invader.png')}" alt="" />
         <img src="${assetUrl('assets/thumbs/relic-grove-archive-frontier.png')}" alt="" />
       </div>
       <div class="hero-content">
-        <h1 id="page-title">NOEL'S GAME HUB</h1>
+        <h1 id="page-title">Noel’s Game Hub</h1>
         <p class="intro">
-          Nine original browser games, from fast arcade runs to deeper strategy and survival.
+          Original browser games, from quick arcade runs to strategy and survival.
         </p>
         <a class="hero-explore" href="#games">Browse the games <span aria-hidden="true">↓</span></a>
       </div>
     </section>
     <section id="games" tabindex="-1" class="grid-wrap" aria-label="Game launcher grid">
       <div class="section-head">
-        <div>
-          <h2>Games</h2>
-        </div>
+        <h2>Games</h2>
+        <label class="game-search">
+          Find a game
+          <input type="search" placeholder="Search title, game type or engine" />
+        </label>
       </div>
+      <p class="search-status" role="status"></p>
       <div class="games-grid">
         ${games.map(card).join("")}
       </div>
@@ -109,6 +112,22 @@ app.innerHTML = `
     <div class="dialog-copy"></div>
   </dialog>
 `;
+
+const search = document.querySelector(".game-search input");
+const status = document.querySelector(".search-status");
+const cards = [...document.querySelectorAll(".game-card")];
+search.addEventListener("input", () => {
+  const query = search.value.toLowerCase().trim().split(/\s+/);
+  const matchCount = cards.reduce((count, element) => {
+    const game = games.find(item => item.slug === element.dataset.slug);
+    const text = `${game.title} ${game.description} ${game.engine}`.toLowerCase();
+    element.hidden = !query.every(word => text.includes(word));
+    return count + Number(!element.hidden);
+  }, 0);
+  status.textContent = search.value.trim()
+    ? matchCount ? `${matchCount} ${matchCount === 1 ? "game" : "games"} found.` : "No games match your search."
+    : "";
+});
 
 const dialog = document.querySelector("#launchDialog");
 const dialogCopy = dialog.querySelector(".dialog-copy");
